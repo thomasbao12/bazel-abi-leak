@@ -7,7 +7,7 @@ import kotlin.metadata.jvm.JvmMemberSignature
 import kotlin.metadata.jvm.JvmMethodSignature
 import kotlin.metadata.jvm.KotlinClassMetadata
 
-internal data class ClassBinarySignature(
+data class ClassBinarySignature(
   val name: String,
   val superName: String,
   val outerName: String?,
@@ -30,7 +30,7 @@ internal data class ClassBinarySignature(
     }
 }
 
-internal interface MemberBinarySignature {
+interface MemberBinarySignature {
   val jvmMember: JvmMemberSignature
   val name: String get() = jvmMember.name
   val desc: String get() = jvmMember.descriptor
@@ -51,7 +51,7 @@ internal interface MemberBinarySignature {
   val signature: String
 }
 
-internal data class MethodBinarySignature(
+data class MethodBinarySignature(
   override val jvmMember: JvmMethodSignature,
   override val genericTypes: Set<String>,
   override val annotations: Set<String>,
@@ -102,7 +102,7 @@ internal data class MethodBinarySignature(
   }
 }
 
-internal data class FieldBinarySignature(
+data class FieldBinarySignature(
   override val jvmMember: JvmFieldSignature,
   override val genericTypes: Set<String>,
   override val annotations: Set<String>,
@@ -125,50 +125,50 @@ private val MemberBinarySignature.kind: Int
     else -> error("Unsupported $this")
   }
 
-internal val MEMBER_SORT_ORDER = compareBy<MemberBinarySignature>(
+val MEMBER_SORT_ORDER = compareBy<MemberBinarySignature>(
   { it.kind },
   { it.name },
   { it.desc },
 )
 
-internal fun ClassNode.isEffectivelyPublic(classVisibility: ClassVisibility?) =
+fun ClassNode.isEffectivelyPublic(classVisibility: ClassVisibility?) =
   AccessFlags.isPublic(access)
     && !isLocal()
     && !isWhenMappings()
     && (classVisibility?.isPublic(isPublishedApi()) ?: true)
 
-internal val ClassNode.innerClassNode: InnerClassNode?
+val ClassNode.innerClassNode: InnerClassNode?
   get() = innerClasses.singleOrNull { it.name == name }
 
-internal fun ClassNode.isLocal() = innerClassNode?.run { innerName == null && outerName == null } ?: false
-internal fun ClassNode.isInner() = innerClassNode != null
-internal fun ClassNode.isWhenMappings() = AccessFlags.isSynthetic(access) && name.endsWith("\$WhenMappings")
+fun ClassNode.isLocal() = innerClassNode?.run { innerName == null && outerName == null } ?: false
+fun ClassNode.isInner() = innerClassNode != null
+fun ClassNode.isWhenMappings() = AccessFlags.isSynthetic(access) && name.endsWith("\$WhenMappings")
 
-internal val ClassNode.effectiveAccess: Int get() = innerClassNode?.access ?: access
-internal val ClassNode.outerClassName: String? get() = innerClassNode?.outerName
+val ClassNode.effectiveAccess: Int get() = innerClassNode?.access ?: access
+val ClassNode.outerClassName: String? get() = innerClassNode?.outerName
 
-internal fun ClassNode.packageName() = name.split("/").let { it.subList(0, it.size - 1) }.joinToString(".")
+fun ClassNode.packageName() = name.split("/").let { it.subList(0, it.size - 1) }.joinToString(".")
 
-internal fun ModuleNode.exportedPackages() = exports?.map { canonicalize(it.packaze) }
+fun ModuleNode.exportedPackages() = exports?.map { canonicalize(it.packaze) }
 
-internal const val publishedApiAnnotationName = "kotlin/PublishedApi"
-internal fun ClassNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
-internal fun MethodNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
-internal fun FieldNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
+const val publishedApiAnnotationName = "kotlin/PublishedApi"
+fun ClassNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
+fun MethodNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
+fun FieldNode.isPublishedApi() = findAnnotation(publishedApiAnnotationName, includeInvisible = true) != null
 
-internal fun ClassNode.isDefaultImpls(metadata: KotlinClassMetadata?) =
+fun ClassNode.isDefaultImpls(metadata: KotlinClassMetadata?) =
   isInner() && name.endsWith("\$DefaultImpls") && metadata.isSyntheticClass()
 
-internal fun ClassNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
+fun ClassNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
   findAnnotation(annotationName, visibleAnnotations, invisibleAnnotations, includeInvisible)
 
-internal fun MethodNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
+fun MethodNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
   findAnnotation(annotationName, visibleAnnotations, invisibleAnnotations, includeInvisible)
 
-internal fun FieldNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
+fun FieldNode.findAnnotation(annotationName: String, includeInvisible: Boolean = false) =
   findAnnotation(annotationName, visibleAnnotations, invisibleAnnotations, includeInvisible)
 
-internal operator fun AnnotationNode.get(key: String): Any? = values?.annotationValue(key)
+operator fun AnnotationNode.get(key: String): Any? = values?.annotationValue(key)
 
 private fun List<Any>.annotationValue(key: String): Any? {
   for (index in (0 until size / 2)) {
@@ -186,5 +186,5 @@ private fun findAnnotation(
   visibleAnnotations?.firstOrNull { it.refersToName(annotationName) }
     ?: if (includeInvisible) invisibleAnnotations?.firstOrNull { it.refersToName(annotationName) } else null
 
-internal fun AnnotationNode.refersToName(name: String) =
+fun AnnotationNode.refersToName(name: String) =
   desc.startsWith('L') && desc.endsWith(';') && desc.regionMatches(1, name, 0, name.length)

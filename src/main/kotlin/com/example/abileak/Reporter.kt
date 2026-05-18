@@ -1,6 +1,6 @@
 package com.example.abileak
 
-internal fun report(label: String, result: LeakResult): String = buildString {
+fun report(label: String, result: LeakResult): String = buildString {
   appendLine(label)
   appendLine()
 

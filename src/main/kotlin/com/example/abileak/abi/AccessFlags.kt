@@ -2,7 +2,7 @@ package com.example.abileak.abi
 
 import org.objectweb.asm.Opcodes
 
-internal data class AccessFlags(val access: Int) {
+data class AccessFlags(val access: Int) {
   val isPublic: Boolean get() = isPublic(access)
   val isProtected: Boolean get() = isProtected(access)
   val isPrivate: Boolean get() = isPrivate(access)

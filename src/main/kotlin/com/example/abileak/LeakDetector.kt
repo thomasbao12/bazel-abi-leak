@@ -5,14 +5,14 @@ import com.example.abileak.abi.ExplodingAbi
 import com.example.abileak.abi.computeAbi
 import java.io.File
 
-internal data class LeakResult(
+data class LeakResult(
   /** Deps that appear in the target's public ABI but are not declared in `exports`. */
   val missingExports: Map<String, List<String>>,
   /** Warnings from index construction (e.g. missing jars). */
   val warnings: List<String>,
 )
 
-internal fun detectLeaks(
+fun detectLeaks(
   targetJar: File,
   directDeps: List<String>,
   depJars: Map<String, List<File>>,

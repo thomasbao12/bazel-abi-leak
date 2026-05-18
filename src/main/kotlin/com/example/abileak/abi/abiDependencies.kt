@@ -3,7 +3,7 @@ package com.example.abileak.abi
 import java.io.File
 import java.util.jar.JarFile
 
-internal data class ExplodingAbi(
+data class ExplodingAbi(
   val className: String,
   val sourceFile: String?,
   /** Every external class referenced in the public API of [className]. */
@@ -12,7 +12,7 @@ internal data class ExplodingAbi(
   override fun compareTo(other: ExplodingAbi): Int = className.compareTo(other.className)
 }
 
-internal fun computeAbi(
+fun computeAbi(
   jarFile: File,
   exclusions: AbiExclusions = AbiExclusions.NONE,
 ): Set<ExplodingAbi> = getBinaryAPI(JarFile(jarFile)).explodedAbi(exclusions)

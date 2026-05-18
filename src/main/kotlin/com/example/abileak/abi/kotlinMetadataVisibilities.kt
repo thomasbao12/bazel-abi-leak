@@ -4,7 +4,7 @@ import org.objectweb.asm.tree.ClassNode
 import kotlin.metadata.*
 import kotlin.metadata.jvm.*
 
-internal val ClassNode.kotlinMetadata: KotlinClassMetadata?
+val ClassNode.kotlinMetadata: KotlinClassMetadata?
   get() {
     val metadata = findAnnotation("kotlin/Metadata", false) ?: return null
 
@@ -23,12 +23,12 @@ internal val ClassNode.kotlinMetadata: KotlinClassMetadata?
     return KotlinClassMetadata.readLenient(header)
   }
 
-internal fun KotlinClassMetadata?.isFileOrMultipartFacade() =
+fun KotlinClassMetadata?.isFileOrMultipartFacade() =
   this is KotlinClassMetadata.FileFacade || this is KotlinClassMetadata.MultiFileClassFacade
 
-internal fun KotlinClassMetadata?.isSyntheticClass() = this is KotlinClassMetadata.SyntheticClass
+fun KotlinClassMetadata?.isSyntheticClass() = this is KotlinClassMetadata.SyntheticClass
 
-internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassVisibility {
+fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassVisibility {
   var visibility: Visibility? = null
   var isCompanion = false
   var _facadeClassName: String? = null
@@ -74,9 +74,9 @@ internal fun KotlinClassMetadata.toClassVisibility(classNode: ClassNode): ClassV
   return ClassVisibility(classNode.name, visibility, isCompanion, members.associateBy { it.member }, _facadeClassName)
 }
 
-internal fun ClassNode.toClassVisibility() = kotlinMetadata?.toClassVisibility(this)
+fun ClassNode.toClassVisibility() = kotlinMetadata?.toClassVisibility(this)
 
-internal fun Set<ClassNode>.readKotlinVisibilities(): Map<String, ClassVisibility> =
+fun Set<ClassNode>.readKotlinVisibilities(): Map<String, ClassVisibility> =
   mapNotNull { it.toClassVisibility() }
     .associateBy { it.name }
     .apply {

@@ -7,7 +7,7 @@ import java.util.jar.JarFile
  * Builds a map from class name (dot-separated, e.g. `com.example.Foo`) to the Bazel label that provides it.
  * Used to resolve which dep a leaked ABI class comes from.
  */
-internal class ClassIndex private constructor(
+class ClassIndex private constructor(
   private val classToLabel: Map<String, String>,
 ) {
 

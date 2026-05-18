@@ -1,0 +1,28 @@
+module(
+    name = "bazel_abi_leak",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "rules_kotlin", version = "2.3.20")
+bazel_dep(name = "rules_jvm_external", version = "7.0")
+
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+
+maven.install(
+    artifacts = [
+        "org.ow2.asm:asm:9.7",
+        "org.ow2.asm:asm-tree:9.7",
+        "org.jetbrains.kotlin:kotlin-metadata-jvm:2.2.21",
+        "org.junit.jupiter:junit-jupiter-api:5.10.2",
+        "org.junit.jupiter:junit-jupiter-engine:5.10.2",
+        "org.junit.platform:junit-platform-launcher:1.10.2",
+        "org.junit.platform:junit-platform-console-standalone:1.10.2",
+        "org.junit.platform:junit-platform-runner:1.10.2",
+        "org.junit.platform:junit-platform-suite-api:1.10.2",
+    ],
+    repositories = [
+        "https://repo1.maven.org/maven2",
+    ],
+)
+
+use_repo(maven, "maven")

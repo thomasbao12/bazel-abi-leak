@@ -1,7 +1,7 @@
 package com.example.abileak.abi
 
 /** Minimal no-op exclusions for v1. */
-internal data class AbiExclusions(
+data class AbiExclusions(
   val annotationExclusions: Set<String> = emptySet(),
   val classExclusions: Set<String> = emptySet(),
   val pathExclusions: Set<String> = emptySet(),

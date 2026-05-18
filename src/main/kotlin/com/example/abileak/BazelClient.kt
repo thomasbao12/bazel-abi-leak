@@ -3,7 +3,7 @@ package com.example.abileak
 import java.io.File
 
 /** Shells out to the `bazel` binary to resolve labels and build outputs. */
-internal class BazelClient(
+class BazelClient(
   private val workspace: File,
   private val bazelBin: String = "bazel",
 ) {
@@ -61,7 +61,7 @@ internal class BazelClient(
   }
 }
 
-internal class BazelException(
+class BazelException(
   val command: String,
   val exitCode: Int,
   val stderr: String,

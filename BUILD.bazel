@@ -1,0 +1,49 @@
+load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_binary", "kt_jvm_library", "kt_jvm_test")
+
+# Vendored ABI extraction library
+kt_jvm_library(
+    name = "abi",
+    srcs = glob(["src/main/kotlin/com/example/abileak/abi/**/*.kt"]),
+    deps = [
+        "@maven//:org_ow2_asm_asm",
+        "@maven//:org_ow2_asm_asm_tree",
+        "@maven//:org_jetbrains_kotlin_kotlin_metadata_jvm",
+    ],
+)
+
+# Main CLI library (everything except Main.kt)
+kt_jvm_library(
+    name = "lib",
+    srcs = glob(
+        ["src/main/kotlin/com/example/abileak/**/*.kt"],
+        exclude = [
+            "src/main/kotlin/com/example/abileak/abi/**/*.kt",
+            "src/main/kotlin/com/example/abileak/Main.kt",
+        ],
+    ),
+    deps = [":abi"],
+)
+
+# Runnable binary
+kt_jvm_binary(
+    name = "bazel_abi_leak",
+    srcs = ["src/main/kotlin/com/example/abileak/Main.kt"],
+    main_class = "com.example.abileak.MainKt",
+    deps = [":lib"],
+)
+
+# Tests — JUnit5 tests bridged through the JUnit4 runner via JUnitPlatform
+kt_jvm_test(
+    name = "tests",
+    srcs = glob(["src/test/kotlin/**/*.kt"]) + glob(["src/test/java/**/*.java"]),
+    test_class = "com.example.abileak.JUnit5Suite",
+    deps = [
+        ":lib",
+        ":abi",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_runner",
+        "@maven//:org_junit_platform_junit_platform_suite_api",
+    ],
+)

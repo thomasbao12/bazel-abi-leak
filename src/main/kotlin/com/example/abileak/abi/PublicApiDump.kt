@@ -16,20 +16,20 @@ import kotlin.metadata.jvm.JvmMethodSignature
 import kotlin.metadata.jvm.KotlinClassMetadata
 import kotlin.metadata.jvm.signature
 
-internal fun JarFile.classEntries() = Sequence { entries().iterator() }.filter {
+fun JarFile.classEntries() = Sequence { entries().iterator() }.filter {
   !it.isDirectory && it.name.endsWith(".class") && !it.name.startsWith("META-INF/")
 }
 
-internal fun getBinaryAPI(jar: JarFile, visibilityFilter: (String) -> Boolean = { true }): List<ClassBinarySignature> =
+fun getBinaryAPI(jar: JarFile, visibilityFilter: (String) -> Boolean = { true }): List<ClassBinarySignature> =
   getBinaryAPI(jar.classEntries().map { entry -> jar.getInputStream(entry) }, visibilityFilter)
 
-internal fun getBinaryAPI(
+fun getBinaryAPI(
   classes: Set<File>,
   visibilityFilter: (String) -> Boolean = { true },
 ): List<ClassBinarySignature> =
   getBinaryAPI(classes.asSequence().map { it.inputStream() }, visibilityFilter)
 
-internal fun getBinaryAPI(
+fun getBinaryAPI(
   classStreams: Sequence<InputStream>,
   visibilityFilter: (String) -> Boolean = { true },
 ): List<ClassBinarySignature> {
@@ -135,7 +135,7 @@ internal fun getBinaryAPI(
     .sortedBy { it.name }
 }
 
-internal fun List<ClassBinarySignature>.filterOutNonPublic(
+fun List<ClassBinarySignature>.filterOutNonPublic(
   exclusions: AbiExclusions = AbiExclusions.NONE,
 ): List<ClassBinarySignature> {
   val classByName = associateBy { it.name }
