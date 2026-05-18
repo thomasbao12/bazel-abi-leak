@@ -59,10 +59,12 @@ private fun parseArgs(args: Array<String>): ParsedArgs? {
   var bazelBin = "bazel"
   var i = 1
   while (i < args.size) {
-    when (args[i]) {
-      "--workspace" -> { workspace = File(args.getOrElse(++i) { return null }); i++ }
-      "--bazel" -> { bazelBin = args.getOrElse(++i) { return null }; i++ }
-      else -> { System.err.println("Unknown argument: ${args[i]}"); return null }
+    val flag = args[i]
+    val value = args.getOrNull(i + 1)
+    when (flag) {
+      "--workspace" -> { workspace = File(value ?: return null); i += 2 }
+      "--bazel"     -> { bazelBin = value ?: return null; i += 2 }
+      else          -> { System.err.println("Unknown argument: $flag"); return null }
     }
   }
   return ParsedArgs(label, workspace, bazelBin)

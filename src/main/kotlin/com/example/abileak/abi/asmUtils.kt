@@ -7,6 +7,11 @@ import kotlin.metadata.jvm.JvmMemberSignature
 import kotlin.metadata.jvm.JvmMethodSignature
 import kotlin.metadata.jvm.KotlinClassMetadata
 
+/**
+ * Represents the public shape of a single class as read from its bytecode: its name, supertype
+ * hierarchy, generic type parameters, visible members, access flags, and annotations.
+ * Produced by [getBinaryAPI]; filtered by [filterOutNonPublic].
+ */
 data class ClassBinarySignature(
   val name: String,
   val superName: String,

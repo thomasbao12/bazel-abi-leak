@@ -20,6 +20,11 @@ fun JarFile.classEntries() = Sequence { entries().iterator() }.filter {
   !it.isDirectory && it.name.endsWith(".class") && !it.name.startsWith("META-INF/")
 }
 
+/**
+ * Reads every class in [jar] and returns a [ClassBinarySignature] for each, describing its public
+ * members, supertypes, annotations, and generics. Call [filterOutNonPublic] on the result to keep
+ * only the classes that form part of the public ABI.
+ */
 fun getBinaryAPI(jar: JarFile, visibilityFilter: (String) -> Boolean = { true }): List<ClassBinarySignature> =
   getBinaryAPI(jar.classEntries().map { entry -> jar.getInputStream(entry) }, visibilityFilter)
 
@@ -135,6 +140,11 @@ fun getBinaryAPI(
     .sortedBy { it.name }
 }
 
+/**
+ * Filters a raw class list (from [getBinaryAPI]) down to only the classes that belong to the
+ * public ABI: effectively-public, not excluded, outer class also accessible, and — for facade
+ * classes with no members — dropped entirely since they contribute nothing visible.
+ */
 fun List<ClassBinarySignature>.filterOutNonPublic(
   exclusions: AbiExclusions = AbiExclusions.NONE,
 ): List<ClassBinarySignature> {
@@ -184,7 +194,10 @@ fun List<ClassBinarySignature>.filterOutNonPublic(
   }
 }
 
-// --- Inline helpers (minimal subset of utils from the Gradle plugin) ---
+// --- JVM descriptor helpers ---
+// JVM generic signatures encode type references as `Ljava/lang/String;` sequences.
+// DESC_REGEX extracts class names from those sequences; TYPE_REGEX pulls out the content inside
+// angle brackets (generic parameters); FULL_DESC_REGEX captures full descriptor tokens from there.
 
 private val DESC_REGEX = """L(\w[\w/$]+);""".toRegex()
 private val TYPE_REGEX = """<(.+?)>""".toRegex()
